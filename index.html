@@ -114,22 +114,131 @@
   <!-- CONTEÚDO PRINCIPAL -->
   <main class="max-w-5xl mx-auto w-full px-4 py-6 md:py-8 flex-grow">
 
-    <!-- TELA 1: IDENTIFICAÇÃO DA EQUIPE -->
+    <!-- TELA 1: ACESSO / IDENTIFICAÇÃO DA EQUIPE -->
     <section id="sec-identificacao" class="bg-sesi-cardBg rounded-2xl p-6 md:p-8 border border-sesi-cardBorder shadow-2xl relative overflow-hidden">
       <!-- Decorativo visual -->
       <div class="absolute -right-16 -top-16 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-      <div class="border-b border-sesi-cardBorder pb-5 mb-6">
-        <span class="inline-block px-3 py-1 bg-sky-500/10 text-sky-400 border border-sky-500/30 text-xs font-bold rounded-full mb-2">
-          Etapa Inicial de Entrada
-        </span>
-        <h2 class="text-2xl md:text-3xl font-extrabold text-white flex items-center gap-3">
-          <i class="fa-solid fa-users-gear text-sky-400"></i> Identificação da Equipe
-        </h2>
-        <p class="text-sm text-slate-300 mt-1">Selecione sua turma e informe o nome único da equipe. Um departamento da fábrica será atribuído automaticamente.</p>
+      <!-- BANNER DE RECONEXÃO RÁPIDA (EXIBIDO SE HOUVER SESSÃO SALVA NESTE NAVEGADOR) -->
+      <div id="banner-sessao-anterior" class="hidden mb-6 p-4 rounded-2xl bg-gradient-to-r from-emerald-950/90 via-sesi-navy to-emerald-950/90 border border-emerald-500/50 shadow-lg flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block">Último acesso neste computador</span>
+            <p id="txt-sessao-anterior" class="text-sm font-bold text-white"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button type="button" id="btn-retomar-sessao-rapida" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i> Continuar Agora
+          </button>
+          <button type="button" onclick="limparSessaoAnteriorLocal()" title="Ignorar sessão salva" class="bg-sesi-navy hover:bg-slate-800 text-slate-300 text-xs px-3 py-2.5 rounded-xl border border-sesi-cardBorder transition">
+            Trocar
+          </button>
+        </div>
       </div>
 
-      <form id="form-identificacao" onsubmit="iniciarMissaoEstudante(event)" class="space-y-6">
+      <div class="border-b border-sesi-cardBorder pb-5 mb-6">
+        <span class="inline-block px-3 py-1 bg-sky-500/10 text-sky-400 border border-sky-500/30 text-xs font-bold rounded-full mb-2">
+          Portal das Equipes — EcoTech
+        </span>
+        <h2 class="text-2xl md:text-3xl font-extrabold text-white flex items-center gap-3">
+          <i class="fa-solid fa-users-gear text-sky-400"></i> Acesso da Equipe
+        </h2>
+        <p class="text-sm text-slate-300 mt-1">Já iniciou o desafio na aula passada? Faça login para continuar de onde parou. Se for o primeiro acesso do grupo, crie o cadastro.</p>
+      </div>
+
+      <!-- SELETOR DE ABAS: CONTINUAR MISSÃO (LOGIN) vs NOVA EQUIPE -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 p-1.5 bg-[#001222] rounded-2xl border border-sesi-cardBorder">
+        <button type="button" id="tab-btn-retomar" onclick="alternarAbaAcesso('retomar')" class="py-3 px-4 rounded-xl text-xs md:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-sesi-secondary text-white shadow-lg border border-sky-400/40">
+          <i class="fa-solid fa-right-to-bracket"></i> Continuar Missão (Já temos cadastro)
+        </button>
+        <button type="button" id="tab-btn-nova" onclick="alternarAbaAcesso('nova')" class="py-3 px-4 rounded-xl text-xs md:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-user-plus"></i> Nova Equipe (1º Acesso)
+        </button>
+      </div>
+
+      <!-- PAINEL A: LOGIN / RETOMAR MISSÃO DA EQUIPE -->
+      <div id="painel-retomar-equipe" class="space-y-6">
+        <form id="form-retomar" onsubmit="retomarMissaoEstudante(event)" class="space-y-5">
+          <div class="p-4 rounded-xl bg-sky-950/30 border border-sky-500/30 text-xs text-sky-200 flex items-start gap-3">
+            <i class="fa-solid fa-circle-info text-sky-400 text-base mt-0.5"></i>
+            <div>
+              <strong>Como entrar novamente:</strong> Selecione a Série, Turno e Turma do seu grupo e digite o <strong>Nome da Equipe</strong> cadastrado na aula anterior. Suas respostas salvas serão carregadas automaticamente.
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Série / Ano *</label>
+              <select id="ret-ano" required class="w-full bg-[#001222] border border-sesi-cardBorder rounded-xl p-3 text-sm text-slate-200 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none transition">
+                <option value="">Selecione o Ano...</option>
+                <option value="1">1º Ano — Detetives da Informação & Nuvem</option>
+                <option value="2">2º Ano — Sustentabilidade Industrial & ESG</option>
+                <option value="3">3º Ano — Líderes do Futuro & Projeto de Vida</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Turno *</label>
+              <select id="ret-turno" required class="w-full bg-[#001222] border border-sesi-cardBorder rounded-xl p-3 text-sm text-slate-200 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none transition">
+                <option value="">Selecione o Turno...</option>
+                <option value="M">M — Matutino</option>
+                <option value="V">V — Vespertino</option>
+                <option value="N">N — Noturno</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Turma *</label>
+              <select id="ret-turma" required class="w-full bg-[#001222] border border-sesi-cardBorder rounded-xl p-3 text-sm text-slate-200 focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none transition">
+                <option value="">Selecione a Turma...</option>
+                <option value="A">Turma A</option>
+                <option value="B">Turma B</option>
+                <option value="C">Turma C</option>
+                <option value="D">Turma D</option>
+                <option value="E">Turma E</option>
+                <option value="F">Turma F</option>
+                <option value="G">Turma G</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-1">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Nome / Código da Equipe Cadastrada *</label>
+              <button type="button" onclick="listarEquipesDaTurmaParaLogin()" class="text-xs text-amber-400 hover:text-amber-300 underline font-semibold flex items-center gap-1">
+                <i class="fa-solid fa-magnifying-glass"></i> Esqueceu o nome exato? Ver equipes da turma
+              </button>
+            </div>
+            <input type="text" id="ret-equipe" maxlength="8" required placeholder="Ex: ALPHA1" 
+                   class="w-full bg-[#001222] border border-sesi-cardBorder rounded-xl p-3.5 text-base text-sky-300 uppercase font-mono tracking-widest font-bold focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none transition"
+                   oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')">
+          </div>
+
+          <button type="submit" id="btn-entrar-retomar" class="w-full bg-gradient-to-r from-sky-600 to-sesi-secondary hover:from-sky-500 hover:to-sky-600 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-3 text-base">
+            <i class="fa-solid fa-right-to-bracket text-lg"></i> Entrar e Continuar Missão
+          </button>
+        </form>
+
+        <!-- LISTA AUXILIAR DE EQUIPES DA TURMA (PARA RECUPERAÇÃO COM 1 CLIQUE) -->
+        <div id="box-lista-equipes-turma" class="hidden pt-4 border-t border-sesi-cardBorder space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <i class="fa-solid fa-list-check"></i> Equipes já registradas nesta turma:
+            </h3>
+            <button type="button" onclick="document.getElementById('box-lista-equipes-turma').classList.add('hidden')" class="text-xs text-slate-400 hover:text-white">
+              Fechar lista
+            </button>
+          </div>
+          <div id="lista-equipes-encontradas" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- PAINEL B: CADASTRO DE NOVA EQUIPE (1º ACESSO) -->
+      <form id="form-identificacao" onsubmit="iniciarMissaoEstudante(event)" class="hidden space-y-6">
         
         <!-- Grid de Seleção de Turma -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -173,9 +282,9 @@
 
         <!-- Nome da Equipe -->
         <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Nome da Equipe *</label>
-            <span class="text-[10px] text-sky-400 font-mono">Gera o setor sorteado da fábrica</span>
+          <div class="flex flex-wrap justify-between items-center gap-1 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Escolha um Nome Único para a Equipe *</label>
+            <span class="text-[10px] text-sky-400 font-mono">Anote este código para entrar nas próximas aulas!</span>
           </div>
           <input type="text" id="inp-equipe" maxlength="8" required placeholder="Ex: ALPHA1" 
                  class="w-full bg-[#001222] border border-sesi-cardBorder rounded-xl p-3 text-base text-sky-300 uppercase font-mono tracking-widest font-bold focus:border-sky-400 focus:ring-1 focus:ring-sky-400 focus:outline-none transition"
@@ -206,7 +315,7 @@
         </div>
 
         <button type="submit" class="w-full bg-gradient-to-r from-sesi-primary to-sesi-secondary hover:from-sesi-secondary hover:to-sky-600 text-white font-bold py-4 rounded-xl shadow-lg transition transform active:scale-[0.99] flex items-center justify-center gap-3 text-base">
-          <i class="fa-solid fa-play text-lg"></i> Iniciar Desafio do Setor
+          <i class="fa-solid fa-play text-lg"></i> Cadastrar e Iniciar Desafio do Setor
         </button>
       </form>
     </section>
@@ -217,7 +326,12 @@
       <!-- Card de Status e Setor do Grupo -->
       <div class="bg-sesi-cardBg rounded-2xl p-6 border border-sesi-cardBorder shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <span id="badge-jornada-titulo" class="bg-sky-500/10 text-sky-400 border border-sky-500/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-2"></span>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="badge-jornada-titulo" class="bg-sky-500/10 text-sky-400 border border-sky-500/30 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider inline-block"></span>
+            <button type="button" onclick="sairDaEquipeAtual()" class="bg-red-950/60 hover:bg-red-900/80 text-red-300 border border-red-700/40 text-xs font-semibold px-3 py-1 rounded-full transition flex items-center gap-1.5">
+              <i class="fa-solid fa-right-from-bracket"></i> Sair da Equipe
+            </button>
+          </div>
           <h2 id="txt-equipe-titulo" class="text-2xl font-extrabold text-white"></h2>
           <p id="txt-turma-sub" class="text-xs text-slate-300 mt-1"></p>
         </div>
@@ -366,7 +480,7 @@
         <!-- Barra de Botões -->
         <div class="flex flex-col sm:flex-row gap-4 pt-2">
           <button type="button" onclick="voltarIdentificacao()" class="sm:w-1/3 bg-sesi-navy hover:bg-sesi-primary text-slate-300 font-semibold py-3.5 rounded-xl text-sm transition border border-sesi-cardBorder">
-            <i class="fa-solid fa-arrow-left mr-2"></i> Alterar Dados / Voltar
+            <i class="fa-solid fa-arrow-left mr-2"></i> Trocar Equipe / Voltar
           </button>
 
           <button type="submit" id="btn-salvar-resposta" class="sm:w-2/3 bg-gradient-to-r from-sesi-primary to-sesi-secondary hover:from-sesi-secondary hover:to-sky-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
@@ -765,7 +879,6 @@
     }
 
     // BASE DE DADOS INTEGRAL DE DOSSIÊS AUDITADOS DA ECOTECH (POR ANO E SETOR)
-    // ESTUDOS DE CASO NARRATIVOS (STORYTELLING ADAPTADO E ACESSÍVEL)
     function obterDossieFabrica(ano, setorId) {
       const repositorio = {
         "1": {
@@ -1104,7 +1217,240 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       atualizarBadgeDatabase();
+      verificarSessaoAnteriorLocal();
     });
+
+    // =========================================================================
+    // CONTROLE DE ABAS DE ACESSO E RETOMADA DE SESSÃO DOS ESTUDANTES
+    // =========================================================================
+    function alternarAbaAcesso(aba) {
+      const btnRetomar = document.getElementById('tab-btn-retomar');
+      const btnNova = document.getElementById('tab-btn-nova');
+      const painelRetomar = document.getElementById('painel-retomar-equipe');
+      const formNova = document.getElementById('form-identificacao');
+
+      if (aba === 'retomar') {
+        btnRetomar.className = "py-3 px-4 rounded-xl text-xs md:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-sesi-secondary text-white shadow-lg border border-sky-400/40";
+        btnNova.className = "py-3 px-4 rounded-xl text-xs md:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-white";
+        painelRetomar.classList.remove('hidden');
+        formNova.classList.add('hidden');
+      } else {
+        btnNova.className = "py-3 px-4 rounded-xl text-xs md:text-sm font-bold transition flex items-center justify-center gap-2 bg-gradient-to-r from-sky-600 to-sesi-secondary text-white shadow-lg border border-sky-400/40";
+        btnRetomar.className = "py-3 px-4 rounded-xl text-xs md:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-white";
+        formNova.classList.remove('hidden');
+        painelRetomar.classList.add('hidden');
+      }
+    }
+
+    function salvarUltimaSessaoLocal(dados) {
+      try {
+        localStorage.setItem('sesi_ultima_sessao', JSON.stringify({
+          idDoc: dados.idDoc,
+          equipe: dados.equipe,
+          ano: dados.ano,
+          turno: dados.turno,
+          turma: dados.turma
+        }));
+      } catch (e) {}
+    }
+
+    function verificarSessaoAnteriorLocal() {
+      const banner = document.getElementById('banner-sessao-anterior');
+      if (!banner) return;
+
+      try {
+        const raw = localStorage.getItem('sesi_ultima_sessao');
+        if (!raw) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const info = JSON.parse(raw);
+        if (info && info.idDoc && info.equipe) {
+          document.getElementById('txt-sessao-anterior').innerText = `Equipe ${info.equipe} — ${info.ano}º Ano Turma ${info.turma} (${info.turno})`;
+          document.getElementById('btn-retomar-sessao-rapida').onclick = () => entrarDiretoPorRegistro(info.idDoc);
+          banner.classList.remove('hidden');
+        }
+      } catch (e) {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function limparSessaoAnteriorLocal() {
+      localStorage.removeItem('sesi_ultima_sessao');
+      document.getElementById('banner-sessao-anterior').classList.add('hidden');
+    }
+
+    function sairDaEquipeAtual() {
+      equipeSessao = null;
+      limparSessaoAnteriorLocal();
+      voltarInicio();
+      showToast("Você saiu da equipe. Faça login ou cadastre uma nova equipe.", "info");
+    }
+
+    async function buscarRegistroEquipeNoBanco(idDoc) {
+      let dadosSalvos = null;
+      if (modoFirebase) {
+        try {
+          const docRef = await db.collection("entregas_sesi").doc(idDoc).get();
+          if (docRef.exists) dadosSalvos = docRef.data();
+        } catch (err) {
+          console.error("Erro ao consultar Firestore:", err);
+        }
+      }
+      if (!dadosSalvos) {
+        const local = localStorage.getItem(`sesi_app_${idDoc}`);
+        if (local) dadosSalvos = JSON.parse(local);
+      }
+      return dadosSalvos;
+    }
+
+    async function retomarMissaoEstudante(e) {
+      e.preventDefault();
+
+      const ano = document.getElementById('ret-ano').value;
+      const turno = document.getElementById('ret-turno').value;
+      const turma = document.getElementById('ret-turma').value;
+      const equipe = document.getElementById('ret-equipe').value.toUpperCase().trim();
+
+      if (!ano || !turno || !turma || !equipe) {
+        showToast("Preencha todos os campos para entrar na sua equipe.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById('btn-entrar-retomar');
+      const textoOriginal = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> Buscando equipe no sistema...`;
+
+      const idDoc = `${ano}_${turno}_${turma}_${equipe}`;
+      const dadosSalvos = await buscarRegistroEquipeNoBanco(idDoc);
+
+      btn.disabled = false;
+      btn.innerHTML = textoOriginal;
+
+      if (!dadosSalvos) {
+        showToast(`Equipe "${equipe}" não encontrada na turma ${ano}º${turma} (${turno}). Verifique os dados ou veja as equipes cadastradas abaixo.`, "warning");
+        listarEquipesDaTurmaParaLogin();
+        return;
+      }
+
+      const setorObj = obterSetorFabrica(dadosSalvos.equipe || equipe);
+      equipeSessao = {
+        dia1: { concluido: false, respostas: {} },
+        dia2: { concluido: false, respostas: {} },
+        dia3: { concluido: false, respostas: {} },
+        integrantes: [],
+        setorId: setorObj.id,
+        setorNome: setorObj.nome,
+        ...dadosSalvos
+      };
+
+      salvarUltimaSessaoLocal(equipeSessao);
+      showToast(`Bem-vindos de volta, Equipe ${equipeSessao.equipe}! Progresso carregado.`, "success");
+      renderizarPainelDesafio();
+    }
+
+    async function listarEquipesDaTurmaParaLogin() {
+      const ano = document.getElementById('ret-ano').value;
+      const turno = document.getElementById('ret-turno').value;
+      const turma = document.getElementById('ret-turma').value;
+
+      if (!ano || !turno || !turma) {
+        showToast("Selecione primeiro a Série/Ano, o Turno e a Turma para listar as equipes.", "warning");
+        return;
+      }
+
+      const chaveTurma = `${ano}_${turno}_${turma}`;
+      const box = document.getElementById('box-lista-equipes-turma');
+      const lista = document.getElementById('lista-equipes-encontradas');
+
+      box.classList.remove('hidden');
+      lista.innerHTML = `<p class="text-xs text-slate-400 col-span-2 py-3"><i class="fa-solid fa-spinner animate-spin text-sky-400 mr-1"></i> Buscando equipes da turma ${ano}º${turma} (${turno})...</p>`;
+
+      const mapaEquipes = new Map();
+
+      if (modoFirebase) {
+        try {
+          const snap = await db.collection("entregas_sesi").where("chaveTurma", "==", chaveTurma).get();
+          snap.forEach(doc => {
+            const d = doc.data();
+            mapaEquipes.set(d.idDoc || doc.id, d);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("sesi_app_")) {
+          try {
+            const item = JSON.parse(localStorage.getItem(key));
+            if (item && item.chaveTurma === chaveTurma && !mapaEquipes.has(item.idDoc)) {
+              mapaEquipes.set(item.idDoc, item);
+            }
+          } catch (e) {}
+        }
+      }
+
+      const equipes = Array.from(mapaEquipes.values());
+
+      if (equipes.length === 0) {
+        lista.innerHTML = `
+          <div class="col-span-2 p-4 rounded-xl bg-[#001222] border border-sesi-cardBorder text-xs text-slate-300">
+            Nenhuma equipe encontrada na turma <strong>${ano}º${turma} (${turno})</strong>. Verifique se vocês cadastraram em outra turma ou clique na aba <strong>"Nova Equipe (1º Acesso)"</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      lista.innerHTML = "";
+      equipes.forEach(eq => {
+        const card = document.createElement('div');
+        card.className = "p-3.5 rounded-xl bg-[#001222] border border-sesi-cardBorder hover:border-sky-500/50 transition flex flex-col justify-between gap-3";
+        const intsTexto = eq.integrantes && eq.integrantes.length > 0 ? eq.integrantes.join(", ") : "Integrantes não listados";
+        const statusDia1 = eq.dia1 && eq.dia1.concluido ? "Dia 1 OK" : "Em aberto";
+
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-extrabold text-sm text-sky-400">EQUIPE: ${eq.equipe}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-sesi-navy text-slate-300 border border-sesi-cardBorder">${statusDia1}</span>
+            </div>
+            <p class="text-[11px] text-slate-300 line-clamp-1">${eq.setorNome || ''}</p>
+            <p class="text-[11px] text-slate-400 line-clamp-2"><strong class="text-slate-300">Integrantes:</strong> ${intsTexto}</p>
+          </div>
+          <button type="button" onclick="entrarDiretoPorRegistro('${eq.idDoc}')" class="w-full bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold py-2 rounded-lg transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-right-to-bracket"></i> Entrar nesta Equipe
+          </button>
+        `;
+        lista.appendChild(card);
+      });
+    }
+
+    async function entrarDiretoPorRegistro(idDoc) {
+      const dadosSalvos = await buscarRegistroEquipeNoBanco(idDoc);
+      if (!dadosSalvos) {
+        showToast("Não foi possível carregar os dados desta equipe. Tente novamente.", "error");
+        limparSessaoAnteriorLocal();
+        return;
+      }
+
+      const setorObj = obterSetorFabrica(dadosSalvos.equipe);
+      equipeSessao = {
+        dia1: { concluido: false, respostas: {} },
+        dia2: { concluido: false, respostas: {} },
+        dia3: { concluido: false, respostas: {} },
+        integrantes: [],
+        setorId: setorObj ? setorObj.id : 'A',
+        setorNome: setorObj ? setorObj.nome : '',
+        ...dadosSalvos
+      };
+
+      salvarUltimaSessaoLocal(equipeSessao);
+      showToast(`Sessão retomada: Equipe ${equipeSessao.equipe}!`, "success");
+      renderizarPainelDesafio();
+    }
 
     function atualizarBadgeDatabase() {
       const badge = document.getElementById('badge-db-status');
@@ -1205,6 +1551,7 @@
       document.getElementById('sec-professor').classList.add('hidden');
       document.getElementById('sec-identificacao').classList.remove('hidden');
       document.getElementById('btn-header-dossie').classList.add('hidden');
+      verificarSessaoAnteriorLocal();
     }
 
     function autenticarProfessor(e) {
@@ -1228,6 +1575,7 @@
     function sairProfessor() {
       document.getElementById('sec-professor').classList.add('hidden');
       document.getElementById('sec-identificacao').classList.remove('hidden');
+      verificarSessaoAnteriorLocal();
     }
 
     async function iniciarMissaoEstudante(e) {
@@ -1252,43 +1600,53 @@
       }
 
       const setorObj = obterSetorFabrica(equipe);
-
       const idDoc = `${ano}_${turno}_${turma}_${equipe}`;
       const chaveTurma = `${ano}_${turno}_${turma}`;
 
-      equipeSessao = {
-        idDoc,
-        chaveTurma,
-        ano,
-        turno,
-        turma,
-        equipe,
-        setorId: setorObj.id,
-        setorNome: setorObj.nome,
-        integrantes,
-        dia1: { concluido: false, respostas: {} },
-        dia2: { concluido: false, respostas: {} },
-        dia3: { concluido: false, respostas: {} }
-      };
-
-      let dadosSalvos = null;
-      if (modoFirebase) {
-        try {
-          const docRef = await db.collection("entregas_sesi").doc(idDoc).get();
-          if (docRef.exists) dadosSalvos = docRef.data();
-        } catch (err) {
-          console.error("Erro no Firestore:", err);
-        }
-      } else {
-        const local = localStorage.getItem(`sesi_app_${idDoc}`);
-        if (local) dadosSalvos = JSON.parse(local);
-      }
+      // Verifica primeiro se já existe no banco para nunca sobrescrever progresso anterior
+      const dadosSalvos = await buscarRegistroEquipeNoBanco(idDoc);
 
       if (dadosSalvos) {
-        equipeSessao = dadosSalvos;
-        showToast(`Progresso recarregado para a equipe ${equipe}!`, "info");
+        equipeSessao = {
+          dia1: { concluido: false, respostas: {} },
+          dia2: { concluido: false, respostas: {} },
+          dia3: { concluido: false, respostas: {} },
+          setorId: setorObj.id,
+          setorNome: setorObj.nome,
+          ...dadosSalvos
+        };
+        if (!equipeSessao.integrantes || equipeSessao.integrantes.length === 0) {
+          equipeSessao.integrantes = integrantes;
+        }
+        salvarUltimaSessaoLocal(equipeSessao);
+        showToast(`A equipe ${equipe} já estava cadastrada! Progresso anterior carregado com sucesso.`, "info");
       } else {
-        showToast(`Equipe ${equipe} alocada no ${setorObj.nome}!`, "success");
+        equipeSessao = {
+          idDoc,
+          chaveTurma,
+          ano,
+          turno,
+          turma,
+          equipe,
+          setorId: setorObj.id,
+          setorNome: setorObj.nome,
+          integrantes,
+          dia1: { concluido: false, respostas: {} },
+          dia2: { concluido: false, respostas: {} },
+          dia3: { concluido: false, respostas: {} }
+        };
+
+        // Salva registro inicial para que a equipe já fique disponível para futuros logins
+        localStorage.setItem(`sesi_app_${idDoc}`, JSON.stringify(equipeSessao));
+        if (modoFirebase) {
+          try {
+            await db.collection("entregas_sesi").doc(idDoc).set(equipeSessao);
+          } catch (err) {
+            console.error("Erro ao registrar equipe inicial no Firestore:", err);
+          }
+        }
+        salvarUltimaSessaoLocal(equipeSessao);
+        showToast(`Equipe ${equipe} cadastrada e alocada no ${setorObj.nome}!`, "success");
       }
 
       renderizarPainelDesafio();
@@ -1820,16 +2178,17 @@
         };
       }
 
+      localStorage.setItem(`sesi_app_${equipeSessao.idDoc}`, JSON.stringify(equipeSessao));
+      salvarUltimaSessaoLocal(equipeSessao);
+
       if (modoFirebase) {
         try {
           await db.collection("entregas_sesi").doc(equipeSessao.idDoc).set(equipeSessao);
           showToast("Respostas salvas com sucesso no Firebase!", "success");
         } catch (err) {
           showToast("Erro no Firebase. Salvando no navegador...", "warning");
-          localStorage.setItem(`sesi_app_${equipeSessao.idDoc}`, JSON.stringify(equipeSessao));
         }
       } else {
-        localStorage.setItem(`sesi_app_${equipeSessao.idDoc}`, JSON.stringify(equipeSessao));
         showToast("Respostas salvas com sucesso no dispositivo!", "success");
       }
 
@@ -1840,6 +2199,7 @@
       document.getElementById('sec-desafio').classList.add('hidden');
       document.getElementById('sec-identificacao').classList.remove('hidden');
       document.getElementById('btn-header-dossie').classList.add('hidden');
+      verificarSessaoAnteriorLocal();
     }
 
     // =========================================================================
@@ -1895,6 +2255,8 @@
 
     function reiniciarNovoProjeto() {
       equipeSessao = null;
+      limparSessaoAnteriorLocal();
+      alternarAbaAcesso('nova');
       voltarInicio();
       showToast("Sessão reiniciada. Inicie a identificação de um novo projeto autoral.", "info");
     }
