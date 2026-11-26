@@ -36,6 +36,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
+  <!-- jsPDF (geração dos relatórios em PDF) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <!-- Firebase Compat SDKs (v9.23.0) -->
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
@@ -550,9 +553,14 @@
 
       <!-- Filtros da Turma -->
       <div class="bg-sesi-cardBg p-5 rounded-2xl border border-sesi-cardBorder shadow-lg space-y-3">
-        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-          <i class="fa-solid fa-filter text-sky-400"></i> Filtrar Turma para Visualização
-        </h3>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <i class="fa-solid fa-filter text-sky-400"></i> Filtrar Turma para Visualização
+          </h3>
+          <button onclick="gerarRelatorioTurmaPDF()" title="Gera um PDF com 1 página por equipe da turma selecionada" class="bg-rose-700 hover:bg-rose-600 text-white border border-rose-400/50 text-xs px-4 py-2 rounded-xl transition flex items-center justify-center gap-2 font-bold shadow-md active:scale-95">
+            <i class="fa-solid fa-print"></i> Imprimir Relatório da Turma (PDF)
+          </button>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-[10px] font-semibold uppercase text-slate-400 mb-1">Ano / Série</label>
@@ -657,14 +665,38 @@
             <input type="text" id="edit-equipe" required maxlength="8" class="w-full bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2.5 text-sky-300 font-mono font-bold uppercase focus:border-sky-400 focus:outline-none">
           </div>
           <div class="space-y-2">
-            <label class="block text-slate-400">Integrantes</label>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-              <input type="text" id="edit-int-1" required placeholder="1. Integrante" class="bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
-              <input type="text" id="edit-int-2" placeholder="2. Integrante" class="bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
-              <input type="text" id="edit-int-3" placeholder="3. Integrante" class="bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
-              <input type="text" id="edit-int-4" placeholder="4. Integrante" class="bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
-              <input type="text" id="edit-int-5" placeholder="5. Integrante" class="bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
+            <label class="block text-slate-400">Integrantes e nota individual (0 a 10, opcional)</label>
+            <div class="space-y-2">
+              <div class="flex gap-2">
+                <input type="text" id="edit-int-1" required placeholder="1. Integrante" class="flex-1 min-w-0 bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
+                <input type="number" id="edit-nota-int-1" min="0" max="10" step="0.1" placeholder="Nota" title="Nota individual (0 a 10)" class="w-20 bg-sesi-navy border border-amber-500/40 rounded-lg p-2 text-amber-300 font-bold text-center focus:border-amber-400 focus:outline-none">
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="edit-int-2" placeholder="2. Integrante" class="flex-1 min-w-0 bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
+                <input type="number" id="edit-nota-int-2" min="0" max="10" step="0.1" placeholder="Nota" title="Nota individual (0 a 10)" class="w-20 bg-sesi-navy border border-amber-500/40 rounded-lg p-2 text-amber-300 font-bold text-center focus:border-amber-400 focus:outline-none">
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="edit-int-3" placeholder="3. Integrante" class="flex-1 min-w-0 bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
+                <input type="number" id="edit-nota-int-3" min="0" max="10" step="0.1" placeholder="Nota" title="Nota individual (0 a 10)" class="w-20 bg-sesi-navy border border-amber-500/40 rounded-lg p-2 text-amber-300 font-bold text-center focus:border-amber-400 focus:outline-none">
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="edit-int-4" placeholder="4. Integrante" class="flex-1 min-w-0 bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
+                <input type="number" id="edit-nota-int-4" min="0" max="10" step="0.1" placeholder="Nota" title="Nota individual (0 a 10)" class="w-20 bg-sesi-navy border border-amber-500/40 rounded-lg p-2 text-amber-300 font-bold text-center focus:border-amber-400 focus:outline-none">
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="edit-int-5" placeholder="5. Integrante" class="flex-1 min-w-0 bg-sesi-navy border border-sesi-cardBorder rounded-lg p-2 text-slate-200 focus:border-sky-400 focus:outline-none">
+                <input type="number" id="edit-nota-int-5" min="0" max="10" step="0.1" placeholder="Nota" title="Nota individual (0 a 10)" class="w-20 bg-sesi-navy border border-amber-500/40 rounded-lg p-2 text-amber-300 font-bold text-center focus:border-amber-400 focus:outline-none">
+              </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Nota da Equipe -->
+        <div id="bloco-nota-equipe" class="p-4 bg-[#001222] rounded-xl border border-amber-500/40 space-y-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-400 block"><i class="fa-solid fa-star"></i> Nota da Equipe</span>
+          <div class="flex items-center gap-3">
+            <input type="number" id="edit-nota-equipe" min="0" max="10" step="0.1" placeholder="Ex.: 8,5" class="w-28 bg-sesi-navy border border-amber-500/40 rounded-lg p-2.5 text-amber-300 font-bold text-lg text-center focus:border-amber-400 focus:outline-none">
+            <span class="text-slate-400">de 10,0 &mdash; aparece em destaque no relatório PDF. Deixe em branco se ainda não avaliada.</span>
           </div>
         </div>
 
@@ -1791,9 +1823,11 @@
     }
 
     // MONTA PERGUNTAS ESPECÍFICAS PARA CADA COMBINAÇÃO DE ANO + SETOR
-    function montarFormularioEspecifico(ano, setorId) {
-      const f1 = document.getElementById('conteudo-fase1');
-      const f2 = document.getElementById('conteudo-fase2');
+    function montarFormularioEspecifico(ano, setorId, destinoF1, destinoF2) {
+      // Se destinoF1/destinoF2 forem informados (uso do relatório PDF), as perguntas são
+      // montadas nesses elementos auxiliares, sem mexer na tela do aluno.
+      const f1 = destinoF1 || document.getElementById('conteudo-fase1');
+      const f2 = destinoF2 || document.getElementById('conteudo-fase2');
 
       // CONTEÚDO 1º ANO
       if (ano === "1") {
@@ -2125,6 +2159,9 @@
         }
       }
 
+      // Uso pelo relatório PDF: só precisava montar as perguntas
+      if (destinoF1) return;
+
       // Restaura valores já preenchidos se existirem
       if (equipeSessao.dia1 && equipeSessao.dia1.respostas) {
         if (document.getElementById('q1_f1')) document.getElementById('q1_f1').value = equipeSessao.dia1.respostas.q1 || '';
@@ -2183,7 +2220,9 @@
 
       if (modoFirebase) {
         try {
-          await db.collection("entregas_sesi").doc(equipeSessao.idDoc).set(equipeSessao);
+          // Não envia nota nem bloqueio: esses campos são do professor e não podem ser sobrescritos pelo aluno
+          const { nota: _n, notasIntegrantes: _ni, bloqueado: _b, ...dadosParaSalvar } = equipeSessao;
+          await db.collection("entregas_sesi").doc(equipeSessao.idDoc).set(dadosParaSalvar, { merge: true });
           showToast("Respostas salvas com sucesso no Firebase!", "success");
         } catch (err) {
           showToast("Erro no Firebase. Salvando no navegador...", "warning");
@@ -2422,6 +2461,453 @@
     // =========================================================================
     // MÓDULO DO PROFESSOR (FILTROS E VISUALIZAÇÃO)
     // =========================================================================
+    // =========================================================================
+    // NOTAS + RELATÓRIOS EM PDF (INDIVIDUAL DA EQUIPE E DA TURMA) — MÓDULO PROFESSOR
+    // =========================================================================
+    let entregasProf = {};
+    const cachePerguntas = {};
+
+    // Converte o que foi digitado (aceita vírgula) em número de 0 a 10, ou null se vazio
+    function lerNota(valor) {
+      const t = String(valor === undefined || valor === null ? '' : valor).trim().replace(',', '.');
+      if (t === '') return null;
+      const n = Number(t);
+      if (isNaN(n)) return null;
+      return Math.min(10, Math.max(0, Math.round(n * 100) / 100));
+    }
+
+    // Mostra a nota no formato brasileiro (8,5). Devolve null se não houver nota.
+    function formatarNota(n) {
+      if (n === undefined || n === null || n === '' || isNaN(Number(n))) return null;
+      return Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+    }
+
+    // Deixa o texto compatível com as fontes padrão do PDF (remove emojis e símbolos exóticos)
+    function textoPDF(s) {
+      return String(s === undefined || s === null ? '' : s)
+        .replace(/\r/g, '')
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/\u2026/g, '...')
+        .replace(/[\u2022\u25CF\u25AA]/g, '-')
+        .replace(/[^\n\t\u0020-\u007E\u00A0-\u00FF]/g, '')
+        .trim();
+    }
+
+    function contarPalavras(s) {
+      const t = (s || '').trim();
+      return t === '' ? 0 : t.split(/\s+/).length;
+    }
+
+    function cortarTexto(texto, limite) {
+      if (!limite || texto.length <= limite) return { texto, cortado: false };
+      return { texto: texto.slice(0, limite).replace(/\s+\S*$/, '') + ' [...]', cortado: true };
+    }
+
+    // Lê as perguntas da equipe (que dependem do ano e do setor) montando o formulário fora da tela
+    function obterPerguntasDaEquipe(ano, setorId) {
+      const chave = ano + '_' + setorId;
+      if (cachePerguntas[chave]) return cachePerguntas[chave];
+
+      const aux1 = document.createElement('div');
+      const aux2 = document.createElement('div');
+      montarFormularioEspecifico(String(ano), setorId, aux1, aux2);
+
+      const perguntas = {};
+      [aux1, aux2].forEach(aux => {
+        aux.querySelectorAll('.space-y-2').forEach(bloco => {
+          const campo = bloco.querySelector('input[id], textarea[id]');
+          const rotulo = bloco.querySelector('label');
+          if (!campo || !rotulo) return;
+          const enun = bloco.querySelector('p');
+          let enunciado = '';
+          if (enun) {
+            const copia = enun.cloneNode(true);
+            copia.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+            enunciado = copia.textContent.split('\n').map(l => l.trim()).filter(Boolean).join('\n');
+          }
+          perguntas[campo.id] = { titulo: rotulo.textContent.trim(), enunciado };
+        });
+      });
+      perguntas['q1_f3'] = {
+        titulo: 'Rascunho do Roteiro do Pitch / Pontos de Fala da Equipe',
+        enunciado: 'Roteiro 3-2-1: O Problema (30 seg), A Solução (1m30s) e O Impacto (1 min).'
+      };
+      cachePerguntas[chave] = perguntas;
+      return perguntas;
+    }
+
+    // Desenha UMA equipe no PDF, a partir do topo da página atual.
+    // opc.compacto = versão enxuta (usada no relatório da turma); opc.escala reduz fontes e espaços.
+    function desenharEquipePDF(doc, eq, opc) {
+      const opcoes = Object.assign({ escala: 1, compacto: false, semEnunciado: false, limiteResp: null }, opc || {});
+      const S = opcoes.escala;
+      const W = 210, H = 297, M = 15, LARG = W - 2 * M;
+      const AZUL = [0, 43, 73], AZUL2 = [0, 86, 150], CINZA = [90, 100, 115], CLARO = [238, 243, 248];
+      const FASES = {
+        dia1: { nome: 'FASE 1 - DIAGNÓSTICO (DIA 1)', curto: 'Fase 1 - Diagnóstico', cor: [0, 130, 200] },
+        dia2: { nome: 'FASE 2 - PLANO DE AÇÃO (DIA 2)', curto: 'Fase 2 - Plano de ação', cor: [200, 120, 0] },
+        dia3: { nome: 'FASE 3 - ROTEIRO DO PITCH (DIA 3)', curto: 'Fase 3 - Pitch', cor: [120, 60, 170] }
+      };
+
+      const setorObj = (eq.setorId && eq.setorNome)
+        ? { id: eq.setorId, nome: eq.setorNome }
+        : obterSetorFabrica(eq.equipe);
+      const dossie = obterDossieFabrica(eq.ano, setorObj.id);
+      const perguntas = obterPerguntasDaEquipe(eq.ano, setorObj.id);
+      const resultado = { truncou: false };
+
+      let y = 0;
+      function novaPagina() { doc.addPage(); y = M + 4; }
+      function garantir(altura) { if (y + altura > H - 16) novaPagina(); }
+      function escrever(texto, o2) {
+        const o = Object.assign({ tam: 10, estilo: 'normal', cor: [30, 35, 45], x: M, larg: LARG, esp: 1.25 }, o2 || {});
+        const tam = o.tam * S;
+        doc.setFont('helvetica', o.estilo);
+        doc.setFontSize(tam);
+        doc.setTextColor(o.cor[0], o.cor[1], o.cor[2]);
+        const alturaLinha = tam * 0.3528 * o.esp;
+        doc.splitTextToSize(textoPDF(texto), o.larg).forEach(l => {
+          garantir(alturaLinha);
+          doc.text(l, o.x, y + tam * 0.3528 * 0.85);
+          y += alturaLinha;
+        });
+      }
+
+      // ---------- Cabeçalho ----------
+      const hb = opcoes.compacto ? 25 : 32;
+      doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]);
+      doc.rect(0, 0, W, hb, 'F');
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(M, 6, 38, 9, 1.5, 1.5, 'F');
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
+      doc.setTextColor(AZUL[0], AZUL[1], AZUL[2]); doc.text('SESI', M + 4, 12.2);
+      doc.setTextColor(200, 205, 215); doc.text('|', M + 16, 12.2);
+      doc.setTextColor(AZUL2[0], AZUL2[1], AZUL2[2]); doc.text('SENAI', M + 20, 12.2);
+      doc.setTextColor(255, 255, 255); doc.setFontSize(9);
+      doc.text('AFONSO PENA', W - M, 10, { align: 'right' });
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5);
+      doc.text('Desafio: Indústria do Futuro (EcoTech)', W - M, 15, { align: 'right' });
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(opcoes.compacto ? 13 : 15);
+      doc.text('Relatório de Desempenho da Equipe', M, hb - 5);
+      y = hb + 5 * S;
+
+      // ---------- Identificação + NOTA DA EQUIPE em destaque ----------
+      const tituloAno = { '1': '1º Ano', '2': '2º Ano', '3': '3º Ano' }[String(eq.ano)] || (eq.ano + 'º Ano');
+      const nomesTurno = { M: 'Matutino', V: 'Vespertino', N: 'Noturno' };
+      const ints = (eq.integrantes && eq.integrantes.length) ? eq.integrantes : [];
+      const notasInt = eq.notasIntegrantes || [];
+
+      const yIni = y;
+      const boxW = 42, boxH = 25 * S, boxX = W - M - boxW;
+      const notaEq = formatarNota(eq.nota);
+      if (notaEq) {
+        doc.setFillColor(AZUL[0], AZUL[1], AZUL[2]);
+        doc.roundedRect(boxX, yIni, boxW, boxH, 2, 2, 'F');
+        doc.setFillColor(245, 180, 30);
+        doc.roundedRect(boxX, yIni, boxW, 2.2, 1, 1, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5 * S + 0.5); doc.setTextColor(255, 255, 255);
+        doc.text('NOTA DA EQUIPE', boxX + boxW / 2, yIni + 7 * S + 1, { align: 'center' });
+        doc.setFontSize(24 * S); doc.setTextColor(255, 205, 70);
+        doc.text(notaEq, boxX + boxW / 2, yIni + boxH - 7 * S, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7 * S + 0.5); doc.setTextColor(200, 215, 230);
+        doc.text('de 10,0', boxX + boxW / 2, yIni + boxH - 2.5 * S, { align: 'center' });
+      } else {
+        doc.setFillColor(CLARO[0], CLARO[1], CLARO[2]); doc.setDrawColor(170, 180, 195); doc.setLineWidth(0.3);
+        doc.roundedRect(boxX, yIni, boxW, boxH, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(7.5 * S + 0.5); doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]);
+        doc.text('NOTA DA EQUIPE', boxX + boxW / 2, yIni + 7 * S + 1, { align: 'center' });
+        doc.setFontSize(16 * S); doc.text('-', boxX + boxW / 2, yIni + boxH - 8 * S, { align: 'center' });
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7 * S + 0.5);
+        doc.text('não lançada', boxX + boxW / 2, yIni + boxH - 2.5 * S, { align: 'center' });
+      }
+
+      const largTexto = LARG - boxW - 4;
+      escrever('EQUIPE: ' + eq.equipe, { tam: 16, estilo: 'bold', cor: AZUL, larg: largTexto });
+      y += 1 * S;
+      [
+        ['Turma', `${tituloAno} - Turma ${eq.turma} (${nomesTurno[eq.turno] || eq.turno})`],
+        ['Setor da fábrica', setorObj.nome],
+        ['Dossiê', dossie ? `${dossie.cod} - ${dossie.titulo}` : 'Não localizado']
+      ].forEach(([rot, val]) => {
+        const tam = 9 * S;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(tam);
+        const linhas = doc.splitTextToSize(textoPDF(val), largTexto - 30);
+        const alt = linhas.length * tam * 0.3528 * 1.3;
+        garantir(alt + 1);
+        doc.setFont('helvetica', 'bold'); doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]);
+        doc.text(rot + ':', M, y + tam * 0.3528 * 0.9);
+        doc.setFont('helvetica', 'normal'); doc.setTextColor(30, 35, 45);
+        linhas.forEach((l, i) => doc.text(l, M + 30, y + tam * 0.3528 * 0.9 + i * tam * 0.3528 * 1.3));
+        y += alt + 0.8 * S;
+      });
+      y = Math.max(y, yIni + boxH) + 3 * S;
+
+      // ---------- Integrantes e notas individuais ----------
+      escrever('INTEGRANTES E NOTAS', { tam: 8, estilo: 'bold', cor: CINZA });
+      y += 0.8 * S;
+      if (ints.length === 0) {
+        escrever('Integrantes não informados.', { tam: 9, estilo: 'italic', cor: CINZA });
+      } else {
+        const nCol = 3, gap = 3, chipW = (LARG - gap * (nCol - 1)) / nCol, chipH = 8.5 * S, passo = chipH + 2 * S;
+        const linhasChips = Math.ceil(ints.length / nCol);
+        garantir(linhasChips * passo);
+        ints.forEach((nome, i) => {
+          const col = i % nCol, lin = Math.floor(i / nCol);
+          const x = M + col * (chipW + gap), yy = y + lin * passo;
+          doc.setFillColor(CLARO[0], CLARO[1], CLARO[2]);
+          doc.roundedRect(x, yy, chipW, chipH, 1.5, 1.5, 'F');
+          doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5 * S + 0.3); doc.setTextColor(30, 35, 45);
+          let n = textoPDF(nome);
+          const maxW = chipW - 17;
+          while (doc.getTextWidth(n) > maxW && n.length > 3) n = n.slice(0, -2);
+          if (n !== textoPDF(nome)) n = n.trim() + '...';
+          doc.text(n, x + 3, yy + chipH / 2 + 1.1);
+          const nf = formatarNota(notasInt[i]);
+          doc.setFontSize(10.5 * S);
+          if (nf) { doc.setTextColor(AZUL2[0], AZUL2[1], AZUL2[2]); } else { doc.setTextColor(150, 158, 170); }
+          doc.text(nf || '-', x + chipW - 3, yy + chipH / 2 + 1.3, { align: 'right' });
+        });
+        y += linhasChips * passo + 1 * S;
+      }
+      y += 2 * S;
+
+      if (eq.bloqueado) {
+        const alt = 9 * S;
+        garantir(alt + 3);
+        doc.setFillColor(254, 226, 226); doc.setDrawColor(200, 40, 40); doc.setLineWidth(0.3);
+        doc.roundedRect(M, y, LARG, alt, 1.5, 1.5, 'FD');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9 * S + 0.5); doc.setTextColor(160, 20, 20);
+        doc.text('ATENÇÃO: projeto bloqueado pelo professor por suspeita de uso de IA/plágio.', M + 4, y + alt / 2 + 1.2);
+        y += alt + 3 * S;
+      }
+
+      // ---------- Resumo do progresso ----------
+      const chaves = ['dia1', 'dia2', 'dia3'];
+      const concluidas = chaves.filter(k => eq[k] && eq[k].concluido).length;
+      const altBox = 15 * S + 2;
+      garantir(altBox + 8);
+      escrever(`PROGRESSO: ${concluidas} de 3 fases concluídas`, { tam: 9, estilo: 'bold', cor: AZUL });
+      y += 0.8 * S;
+      const largBox = (LARG - 8) / 3;
+      chaves.forEach((k, i) => {
+        const f = FASES[k], ok = eq[k] && eq[k].concluido;
+        const x = M + i * (largBox + 4);
+        doc.setFillColor(CLARO[0], CLARO[1], CLARO[2]);
+        doc.roundedRect(x, y, largBox, altBox, 1.5, 1.5, 'F');
+        doc.setFillColor(f.cor[0], f.cor[1], f.cor[2]);
+        doc.rect(x, y, 1.6, altBox, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(8 * S + 0.3);
+        doc.setTextColor(f.cor[0], f.cor[1], f.cor[2]);
+        doc.text(f.curto, x + 4, y + 4.5 * S + 0.5);
+        doc.setFontSize(9.5 * S + 0.3);
+        doc.setTextColor(ok ? 20 : 150, ok ? 130 : 90, ok ? 60 : 20);
+        doc.text(ok ? 'Concluída' : 'Pendente', x + 4, y + 9.5 * S + 1);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5 * S + 0.3);
+        doc.setTextColor(CINZA[0], CINZA[1], CINZA[2]);
+        doc.text(ok && eq[k].dataEnvio ? 'Envio: ' + textoPDF(eq[k].dataEnvio) : 'Sem envio registrado', x + 4, y + 14 * S + 1.2);
+      });
+      y += altBox + 4 * S;
+
+      // ---------- Respostas por fase ----------
+      const ordem = [
+        ['dia1', ['q1_f1', 'q2_f1'], ['q1', 'q2']],
+        ['dia2', ['q1_f2', 'q2_f2'], ['q1', 'q2']],
+        ['dia3', ['q1_f3'], ['q1']]
+      ];
+
+      ordem.forEach(([k, ids, chavesResp]) => {
+        const f = FASES[k];
+        const dados = eq[k] || {};
+        const respostas = dados.respostas || {};
+
+        const altFaixa = 7 * S;
+        garantir(altFaixa + 14);
+        doc.setFillColor(f.cor[0], f.cor[1], f.cor[2]);
+        doc.roundedRect(M, y, LARG, altFaixa, 1.2, 1.2, 'F');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9 * S + 0.3); doc.setTextColor(255, 255, 255);
+        doc.text(f.nome, M + 3, y + altFaixa / 2 + 1.2);
+        if (dados.dataEnvio) doc.text(textoPDF(dados.dataEnvio), W - M - 3, y + altFaixa / 2 + 1.2, { align: 'right' });
+        y += altFaixa + 2.5 * S;
+
+        ids.forEach((id, idx) => {
+          const p = perguntas[id];
+          if (!p) return; // pergunta que não existe nesse setor
+          const resp = (respostas[chavesResp[idx]] || '').trim();
+
+          escrever(p.titulo, { tam: 9.5, estilo: 'bold', cor: AZUL });
+          if (p.enunciado && !opcoes.semEnunciado) escrever(p.enunciado, { tam: 8, cor: CINZA, esp: 1.2 });
+          y += 1 * S;
+
+          if (resp) {
+            const c = cortarTexto(resp, opcoes.limiteResp);
+            if (c.cortado) resultado.truncou = true;
+            escrever('Resposta da equipe  (' + contarPalavras(resp) + ' palavras):', { tam: 8, estilo: 'bold', cor: [20, 100, 160] });
+            escrever(c.texto, { tam: 9.5, x: M + 3, larg: LARG - 3 });
+          } else {
+            escrever('Sem resposta registrada.', { tam: 9, estilo: 'italic', cor: [170, 60, 60] });
+          }
+          y += 3 * S;
+        });
+        y += 1.5 * S;
+      });
+
+      // ---------- Parecer da equipe pedagógica ----------
+      if (opcoes.compacto) {
+        if (resultado.truncou) {
+          escrever('Respostas resumidas nesta página. O texto completo está no relatório individual da equipe.', { tam: 7.5, estilo: 'italic', cor: CINZA });
+          y += 1 * S;
+        }
+        garantir(24 * S);
+        doc.setDrawColor(AZUL2[0], AZUL2[1], AZUL2[2]); doc.setLineWidth(0.4);
+        doc.line(M, y, W - M, y);
+        y += 2 * S;
+        escrever('OBSERVAÇÕES DA EQUIPE PEDAGÓGICA', { tam: 8.5, estilo: 'bold', cor: AZUL });
+        doc.setDrawColor(190, 198, 210); doc.setLineWidth(0.2);
+        for (let i = 0; i < 3; i++) { y += 6 * S; doc.line(M, y, W - M, y); }
+        y += 2 * S;
+      } else {
+        garantir(70);
+        doc.setDrawColor(AZUL2[0], AZUL2[1], AZUL2[2]); doc.setLineWidth(0.4);
+        doc.line(M, y, W - M, y);
+        y += 4;
+        escrever('PARECER DA EQUIPE PEDAGÓGICA', { tam: 11, estilo: 'bold', cor: AZUL });
+        y += 2;
+        ['Pontos fortes', 'Pontos de atenção', 'Encaminhamentos'].forEach(titulo => {
+          garantir(26);
+          escrever(titulo + ':', { tam: 9.5, estilo: 'bold', cor: CINZA });
+          doc.setDrawColor(190, 198, 210); doc.setLineWidth(0.2);
+          for (let i = 0; i < 3; i++) { y += 6; doc.line(M, y, W - M, y); }
+          y += 5;
+        });
+      }
+
+      return resultado;
+    }
+
+    // Rodapé em todas as páginas: rotuloDaPagina(numero) devolve o texto da esquerda
+    function desenharRodapes(doc, rotuloDaPagina) {
+      const W = 210, H = 297, M = 15;
+      const total = doc.getNumberOfPages();
+      const agora = new Date().toLocaleString('pt-BR');
+      for (let i = 1; i <= total; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(200, 205, 215); doc.setLineWidth(0.2);
+        doc.line(M, H - 12, W - M, H - 12);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(90, 100, 115);
+        doc.text(textoPDF(rotuloDaPagina(i)) + `  |  Gerado em ${agora}`, M, H - 7.5);
+        doc.text(`Página ${i} de ${total}`, W - M, H - 7.5, { align: 'right' });
+      }
+    }
+
+    function rotuloTurma(eq) {
+      const nomesTurno = { M: 'Matutino', V: 'Vespertino', N: 'Noturno' };
+      return `SESI SENAI Afonso Pena  |  ${eq.ano}º Ano ${eq.turma} (${nomesTurno[eq.turno] || eq.turno})  |  Equipe ${eq.equipe}`;
+    }
+
+    // Relatório individual (pode ter mais de uma página se as respostas forem longas)
+    function construirRelatorioPDF(eq) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      desenharEquipePDF(doc, eq, { escala: 1, compacto: false });
+      desenharRodapes(doc, () => rotuloTurma(eq));
+      return doc;
+    }
+
+    // Relatório da turma: exatamente 1 página por equipe (o sistema reduz a letra e,
+    // se preciso, resume respostas muito longas para caber)
+    function construirRelatorioTurmaPDF(equipes) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      const tentativas = [
+        { escala: 1 }, { escala: 0.92 }, { escala: 0.84 },
+        { escala: 0.84, semEnunciado: true },
+        { escala: 0.76, semEnunciado: true, limiteResp: 900 },
+        { escala: 0.72, semEnunciado: true, limiteResp: 600 },
+        { escala: 0.7, semEnunciado: true, limiteResp: 400 },
+        { escala: 0.7, semEnunciado: true, limiteResp: 250 },
+        { escala: 0.7, semEnunciado: true, limiteResp: 150 }
+      ];
+      const rotulos = {};
+
+      equipes.forEach((eq, idx) => {
+        if (idx > 0) doc.addPage();
+        const paginaInicial = doc.getNumberOfPages();
+
+        let escolhida = tentativas[tentativas.length - 1];
+        for (const t of tentativas) {
+          const teste = new jsPDF({ unit: 'mm', format: 'a4' });
+          desenharEquipePDF(teste, eq, Object.assign({ compacto: true }, t));
+          if (teste.getNumberOfPages() === 1) { escolhida = t; break; }
+        }
+        desenharEquipePDF(doc, eq, Object.assign({ compacto: true }, escolhida));
+
+        for (let p = paginaInicial; p <= doc.getNumberOfPages(); p++) rotulos[p] = rotuloTurma(eq);
+      });
+
+      desenharRodapes(doc, p => rotulos[p] || '');
+      return doc;
+    }
+
+    function nomeArquivoSeguro(t) {
+      return String(t).replace(/[^A-Za-z0-9_-]+/g, '_');
+    }
+
+    async function gerarRelatorioEquipePDF(idDoc) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Não foi possível carregar o gerador de PDF. Verifique a conexão com a internet e recarregue a página.", "error");
+        return;
+      }
+
+      let eq = entregasProf[idDoc];
+      if (!eq) eq = await buscarRegistroEquipeNoBanco(idDoc);
+      if (!eq) {
+        showToast("Registro da equipe não localizado.", "error");
+        return;
+      }
+
+      try {
+        const doc = construirRelatorioPDF(eq);
+        doc.save(`Relatorio_Equipe_${nomeArquivoSeguro(eq.equipe)}_${eq.ano}${eq.turma}_${eq.turno}.pdf`);
+        showToast(`Relatório da equipe ${eq.equipe} gerado!`, "success");
+      } catch (err) {
+        console.error("Erro ao gerar PDF:", err);
+        showToast("Erro ao gerar o PDF. Veja o console do navegador (F12).", "error");
+      }
+    }
+
+    async function gerarRelatorioTurmaPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast("Não foi possível carregar o gerador de PDF. Verifique a conexão com a internet e recarregue a página.", "error");
+        return;
+      }
+
+      const ano = document.getElementById('prof-filtro-ano').value;
+      const turno = document.getElementById('prof-filtro-turno').value;
+      const turma = document.getElementById('prof-filtro-turma').value;
+
+      // Recarrega para garantir que as notas e respostas mais recentes entrem no relatório
+      await carregarEntregasProfessor();
+      const equipes = Object.values(entregasProf).sort((a, b) => String(a.equipe).localeCompare(String(b.equipe), 'pt-BR'));
+
+      if (equipes.length === 0) {
+        showToast(`Nenhuma equipe cadastrada na turma ${ano}º${turma} (${turno}) para imprimir.`, "warning");
+        return;
+      }
+
+      try {
+        showToast(`Gerando relatório da turma (${equipes.length} equipes)...`, "info");
+        const doc = construirRelatorioTurmaPDF(equipes);
+        doc.save(`Relatorio_Turma_${ano}${turma}_${turno}.pdf`);
+        showToast(`Relatório da turma ${ano}º${turma} (${turno}) gerado com ${equipes.length} páginas!`, "success");
+      } catch (err) {
+        console.error("Erro ao gerar PDF da turma:", err);
+        showToast("Erro ao gerar o PDF da turma. Veja o console do navegador (F12).", "error");
+      }
+    }
+
+
     async function carregarEntregasProfessor() {
       const ano = document.getElementById('prof-filtro-ano').value;
       const turno = document.getElementById('prof-filtro-turno').value;
@@ -2473,6 +2959,10 @@
 
       container.innerHTML = "";
 
+      // Guarda as equipes carregadas para os botões de relatório PDF usarem
+      entregasProf = {};
+      entregas.forEach(eq => { entregasProf[eq.idDoc] = eq; });
+
       entregas.forEach(eq => {
         const card = document.createElement('div');
         card.className = "bg-sesi-cardBg border border-sesi-cardBorder rounded-2xl p-5 md:p-6 space-y-4 shadow-xl";
@@ -2493,6 +2983,11 @@
           ? `<span class="bg-red-950 text-red-300 border border-red-700 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full animate-pulse"><i class="fa-solid fa-ban"></i> BLOQUEADO IA/PLÁGIO</span>`
           : '';
 
+        const notaFmt = formatarNota(eq.nota);
+        const notaBadge = notaFmt
+          ? `<span class="bg-amber-950 text-amber-300 border border-amber-600 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-star"></i> Nota: ${notaFmt}</span>`
+          : '';
+
         const btnBloqueio = eq.bloqueado
           ? `<button onclick="alternarBloqueioEquipe('${eq.idDoc}', false)" title="Desbloquear Projeto" class="bg-emerald-950/80 hover:bg-emerald-900 text-emerald-300 border border-emerald-800/60 text-xs px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 font-medium active:scale-95">
               <i class="fa-solid fa-unlock"></i> Desbloquear
@@ -2507,6 +3002,7 @@
               <div class="flex flex-wrap items-center gap-2">
                 <h4 class="text-lg font-bold text-sky-400 font-mono tracking-wider">EQUIPE: ${eq.equipe}</h4>
                 <span class="text-[10px] bg-sesi-navy text-slate-300 px-2.5 py-0.5 rounded-full border border-sesi-cardBorder font-medium">${eq.setorNome || 'Setor Padrão'}</span>
+                ${notaBadge}
                 ${bloqueadoBadge}
               </div>
               <p class="text-xs text-slate-400 mt-1">Integrantes: <strong class="text-slate-200">${eq.integrantes ? eq.integrantes.join(", ") : 'Não informados'}</strong></p>
@@ -2520,6 +3016,13 @@
               <!-- BOTÃO DE VISUALIZAÇÃO DIRETA DO DOSSIÊ PELO PROFESSOR -->
               <button onclick="abrirModalDossie('${eq.ano}', '${eq.setorId || obterSetorFabrica(eq.equipe).id}', '${eq.equipe}')" title="Ver Dossiê/Estudo de Caso da Equipe" class="bg-sesi-navy hover:bg-sesi-primary text-sky-300 border border-sky-400/50 text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 font-bold shadow-md active:scale-95">
                 <i class="fa-solid fa-file-contract text-yellow-300"></i> Dossiê
+              </button>
+              <!-- BOTÕES DE NOTA E RELATÓRIO INDIVIDUAL EM PDF -->
+              <button onclick="abrirModalEditarProf('${eq.idDoc}', true)" title="Lançar ou alterar a nota da equipe" class="bg-amber-600 hover:bg-amber-500 text-white border border-amber-300/50 text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 font-bold shadow-md active:scale-95">
+                <i class="fa-solid fa-star"></i> Lançar Nota
+              </button>
+              <button onclick="gerarRelatorioEquipePDF('${eq.idDoc}')" title="Baixar relatório individual da equipe em PDF" class="bg-rose-700 hover:bg-rose-600 text-white border border-rose-400/50 text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 font-bold shadow-md active:scale-95">
+                <i class="fa-solid fa-file-pdf"></i> Relatório PDF
               </button>
               <!-- BOTÃO DE EDIÇÃO DESTACADO EM AZUL SKY -->
               <button onclick="abrirModalEditarProf('${eq.idDoc}')" title="Editar Projeto / Mudar Turma" class="bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/50 text-xs px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 font-bold shadow-md active:scale-95">
@@ -2676,7 +3179,7 @@
     // =========================================================================
     let registroEmEdicao = null;
 
-    async function abrirModalEditarProf(idDoc) {
+    async function abrirModalEditarProf(idDoc, focarNota) {
       registroEmEdicao = null;
 
       if (modoFirebase) {
@@ -2711,6 +3214,14 @@
       document.getElementById('edit-int-4').value = ints[3] || '';
       document.getElementById('edit-int-5').value = ints[4] || '';
 
+      const notasInt = registroEmEdicao.notasIntegrantes || [];
+      for (let i = 1; i <= 5; i++) {
+        const nv = notasInt[i - 1];
+        document.getElementById('edit-nota-int-' + i).value = (nv === undefined || nv === null) ? '' : nv;
+      }
+      document.getElementById('edit-nota-equipe').value =
+        (registroEmEdicao.nota === undefined || registroEmEdicao.nota === null) ? '' : registroEmEdicao.nota;
+
       const d1 = (registroEmEdicao.dia1 && registroEmEdicao.dia1.respostas) ? registroEmEdicao.dia1.respostas : {};
       const d2 = (registroEmEdicao.dia2 && registroEmEdicao.dia2.respostas) ? registroEmEdicao.dia2.respostas : {};
       const d3 = (registroEmEdicao.dia3 && registroEmEdicao.dia3.respostas) ? registroEmEdicao.dia3.respostas : {};
@@ -2722,6 +3233,14 @@
       document.getElementById('edit-f3-q1').value = d3.q1 || '';
 
       document.getElementById('modal-prof-editar').classList.remove('hidden');
+
+      if (focarNota) {
+        setTimeout(() => {
+          const campo = document.getElementById('edit-nota-equipe');
+          campo.scrollIntoView({ block: 'center' });
+          campo.focus();
+        }, 60);
+      }
     }
 
     function fecharModalEditarProf() {
@@ -2742,13 +3261,16 @@
 
       const setorObj = obterSetorFabrica(novaEquipe);
 
-      const novosIntegrantes = [
-        document.getElementById('edit-int-1').value,
-        document.getElementById('edit-int-2').value,
-        document.getElementById('edit-int-3').value,
-        document.getElementById('edit-int-4').value,
-        document.getElementById('edit-int-5').value
-      ].filter(i => i.trim() !== "");
+      // Cada integrante guarda junto a sua nota individual (a nota acompanha o nome)
+      const paresIntegrantes = [1, 2, 3, 4, 5]
+        .map(i => ({
+          nome: document.getElementById('edit-int-' + i).value,
+          nota: lerNota(document.getElementById('edit-nota-int-' + i).value)
+        }))
+        .filter(p => p.nome.trim() !== "");
+      const novosIntegrantes = paresIntegrantes.map(p => p.nome);
+      const novasNotasIntegrantes = paresIntegrantes.map(p => p.nota);
+      const novaNotaEquipe = lerNota(document.getElementById('edit-nota-equipe').value);
 
       const novoIdDoc = `${novoAno}_${novoTurno}_${novaTurma}_${novaEquipe}`;
       const novaChaveTurma = `${novoAno}_${novoTurno}_${novaTurma}`;
@@ -2772,6 +3294,8 @@
         setorId: setorObj.id,
         setorNome: setorObj.nome,
         integrantes: novosIntegrantes,
+        notasIntegrantes: novasNotasIntegrantes,
+        nota: novaNotaEquipe,
         dia1: {
           concluido: f1_q1 !== '',
           dataEnvio: f1_q1 !== '' ? (registroEmEdicao.dia1?.dataEnvio || agora) : null,
